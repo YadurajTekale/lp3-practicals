@@ -5,7 +5,7 @@
 | `DAA/` | Fibonacci, Huffman, Fractional Knapsack, 8 Queens | Java |
 | `ML/` | Uber fare (LR vs RF), KNN diabetes, K-Means elbow, Gradient descent | Python |
 | `BT/` | StudentData smart contract (struct, array, fallback) | Solidity |
-| `notes/` | Aim, memory hook, code, output, mistakes and viva Q&A for DAA 1-4 | Text |
+| `notes/` | One .txt per practical (all 12): aim, memory hook or steps, code, output, mistakes and viva Q&A | Text |
 
 ## Run on Ubuntu
 

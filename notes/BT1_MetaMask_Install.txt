@@ -1,0 +1,37 @@
+BT 1: Install MetaMask and study Ether spent per transaction
+============================================================
+
+AIM
+Install the MetaMask wallet and see what a transaction costs in gas.
+
+STEPS / KEY POINTS
+  1. Add the MetaMask extension from metamask.io to Chrome or Firefox.
+  2. Create a wallet, set a password, and write the Secret Recovery Phrase on paper.
+  3. Switch to a test network (Sepolia) and get free test ETH from a faucet.
+  4. Send a small amount to another account and open the transaction: fee = gas used × gas price.
+
+WHAT YOU SHOULD SEE / WRITE
+Transaction details show: Gas limit 21000 (plain ETH transfer), gas price in gwei, total fee in ETH.
+
+COMMON MISTAKES
+Never share the Secret Recovery Phrase. Anyone who has it controls the wallet. Use test networks only in the lab.
+
+VIVA QUESTIONS
+  Q1. What is MetaMask?
+      A browser wallet that stores your keys and lets you sign Ethereum transactions and use dApps.
+
+  Q2. What is gas?
+      The unit of computation work on Ethereum. Each operation costs gas.
+
+  Q3. Transaction fee formula?
+      Fee = gas used × gas price. Since EIP-1559: gas used × (base fee + priority tip).
+
+  Q4. Gas for a plain ETH transfer?
+      21,000.
+
+  Q5. What is gwei?
+      10⁻⁹ ETH. Gas prices are quoted in gwei.
+
+  Q6. Why use a testnet?
+      Test ETH is free and has no real value, so you can practise safely.
+

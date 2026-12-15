@@ -1,0 +1,71 @@
+ML 4: Gradient descent: minimum of y = (x+3)²
+============================================================
+
+AIM
+Start at x = 2 and move step by step downhill to find the local minimum of y = (x+3)².
+
+MEMORY HOOK
+  1. f(x) = (x+3)², and its derivative is 2(x+3).
+  2. x = 2, learning rate = 0.1.
+  3. Repeat: step = lr × grad(x), then x = x − step.
+  4. Stop when |step| < 0.000001. The answer is x ≈ −3, y ≈ 0.
+
+CODE (gradient_descent.py)
+------------------------------------------------------------
+import matplotlib.pyplot as plt
+
+def f(x):
+    return (x + 3) ** 2
+
+def grad(x):                 # derivative of (x+3)^2
+    return 2 * (x + 3)
+
+x = 2                        # starting point
+lr = 0.1                     # learning rate
+precision = 0.000001
+max_iters = 10000
+xs = [x]
+
+for i in range(max_iters):
+    step = lr * grad(x)
+    x = x - step             # move against the slope
+    xs.append(x)
+    if abs(step) < precision:
+        break
+
+print("Iterations:", i + 1)
+print("Local minimum at x =", round(x, 4), " y =", round(f(x), 6))
+
+plt.plot(xs, [f(v) for v in xs], marker="o")
+plt.xlabel("x")
+plt.ylabel("y = (x+3)^2")
+plt.title("Gradient descent path")
+plt.show()
+------------------------------------------------------------
+
+SAMPLE OUTPUT
+Iterations: 63
+Local minimum at x = -3.0  y = 0.0
+
+COMMON MISTAKES
+Use x = x − step, not +. Name the derivative grad, not df, so it doesn't clash with a DataFrame.
+
+VIVA QUESTIONS
+  Q1. What is gradient descent?
+      An iterative method that moves against the gradient (slope) to reach a minimum.
+
+  Q2. Why minus the gradient?
+      The gradient points uphill, so going the opposite way decreases the function.
+
+  Q3. Role of the learning rate?
+      The step size. Too big overshoots or diverges, and too small is very slow.
+
+  Q4. True minimum of (x+3)²?
+      x = −3, y = 0, where the derivative 2(x+3) equals 0.
+
+  Q5. Local vs global minimum?
+      Local is lowest nearby, global is lowest overall. (x+3)² is convex, so the local minimum is the global one.
+
+  Q6. Where is it used in ML?
+      Training models by minimising loss: linear regression, neural networks.
+

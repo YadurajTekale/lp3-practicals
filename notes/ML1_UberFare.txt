@@ -1,0 +1,114 @@
+ML 1: Uber fare prediction: linear regression vs random forest
+============================================================
+
+AIM
+Predict the fare from pickup and drop-off data: pre-process, find outliers, check correlation, train 2 models and compare R² and RMSE.
+
+MEMORY HOOK
+  1. Clean: drop Unnamed: 0 and key, dropna, and turn pickup_datetime into hour, day, month and year.
+  2. Feature: distance in km between pickup and drop-off (haversine).
+  3. Outliers: show a boxplot, then keep only values inside Q1 − 1.5·IQR to Q3 + 1.5·IQR.
+  4. Correlation: df.corr() plus a heatmap. Distance correlates most strongly with fare.
+  5. Split 80/20, fit LinearRegression and RandomForestRegressor, and print R² and RMSE.
+
+CODE (uber.py)
+------------------------------------------------------------
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+from sklearn.ensemble import RandomForestRegressor
+from sklearn.metrics import r2_score, mean_squared_error
+
+df = pd.read_csv("uber.csv")
+
+# 1. Pre-process
+df = df.drop(columns=["Unnamed: 0", "key"])
+df = df.dropna()
+df["pickup_datetime"] = pd.to_datetime(df["pickup_datetime"], errors="coerce")
+df = df.dropna()
+df["hour"] = df["pickup_datetime"].dt.hour
+df["day"] = df["pickup_datetime"].dt.dayofweek
+df["month"] = df["pickup_datetime"].dt.month
+df["year"] = df["pickup_datetime"].dt.year
+df = df.drop(columns=["pickup_datetime"])
+
+# distance in km between pickup and drop-off (haversine formula)
+def haversine(lat1, lon1, lat2, lon2):
+    lat1, lon1, lat2, lon2 = map(np.radians, [lat1, lon1, lat2, lon2])
+    a = np.sin((lat2 - lat1) / 2) ** 2 + np.cos(lat1) * np.cos(lat2) * np.sin((lon2 - lon1) / 2) ** 2
+    return 6371 * 2 * np.arcsin(np.sqrt(a))
+
+df["distance"] = haversine(df["pickup_latitude"], df["pickup_longitude"],
+                           df["dropoff_latitude"], df["dropoff_longitude"])
+
+# 2. Outliers: look with a boxplot, remove with the IQR rule
+sns.boxplot(x=df["fare_amount"])
+plt.title("Fare before removing outliers")
+plt.show()
+
+df = df[(df["passenger_count"] > 0) & (df["passenger_count"] <= 6)]
+df = df[df["distance"] > 0]
+for col in ["fare_amount", "distance"]:
+    q1 = df[col].quantile(0.25)
+    q3 = df[col].quantile(0.75)
+    iqr = q3 - q1
+    df = df[(df[col] >= q1 - 1.5 * iqr) & (df[col] <= q3 + 1.5 * iqr)]
+print("Rows after cleaning:", len(df))
+
+# 3. Correlation
+print(df.corr()["fare_amount"].sort_values(ascending=False))
+sns.heatmap(df.corr(), annot=True, fmt=".2f", cmap="coolwarm")
+plt.show()
+
+# 4. Models
+X = df.drop(columns=["fare_amount"])
+y = df["fare_amount"]
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+lr = LinearRegression()
+lr.fit(X_train, y_train)
+
+rf = RandomForestRegressor(n_estimators=50, random_state=42, n_jobs=-1)
+rf.fit(X_train, y_train)
+
+for name, model in [("Linear Regression", lr), ("Random Forest", rf)]:
+    pred = model.predict(X_test)
+    r2 = r2_score(y_test, pred)
+    rmse = np.sqrt(mean_squared_error(y_test, pred))
+    print(f"{name}:  R2 = {r2:.3f}   RMSE = {rmse:.3f}")
+------------------------------------------------------------
+
+SAMPLE OUTPUT
+Rows after cleaning: ...
+Linear Regression:  R2 = ...   RMSE = ...
+Random Forest:  R2 = ...   RMSE = ...
+(exact numbers depend on the dataset; random forest usually scores higher R2 and lower RMSE)
+
+COMMON MISTAKES
+Drop pickup_datetime after extracting features, otherwise fit() fails on a non-numeric column. If the random forest is slow in the lab, lower n_estimators.
+
+VIVA QUESTIONS
+  Q1. What is R²?
+      The share of the variation in y that the model explains. 1 is perfect, and 0 is no better than predicting the mean.
+
+  Q2. What is RMSE?
+      Root mean squared error, the typical prediction error in the target's own units (dollars here). Lower is better.
+
+  Q3. What is an outlier, and the IQR rule?
+      A value far from the others. IQR = Q3 − Q1, and anything outside Q1 − 1.5·IQR to Q3 + 1.5·IQR is an outlier.
+
+  Q4. Why does random forest usually beat linear regression here?
+      It averages many decision trees and captures non-linear patterns. Linear regression fits only a straight-line relationship.
+
+  Q5. Why compute distance?
+      Raw latitude and longitude don't predict fare linearly. Distance does.
+
+  Q6. What does correlation tell you?
+      How strongly two variables move together, from −1 to +1.
+
+  Q7. Why train_test_split?
+      To measure performance on data the model hasn't seen.
+

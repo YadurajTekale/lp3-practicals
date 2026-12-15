@@ -1,0 +1,77 @@
+ML 3: K-Means on sales data with the elbow method
+============================================================
+
+AIM
+Group the sales orders into clusters, and choose the number of clusters with the elbow method.
+
+MEMORY HOOK
+  1. Read with encoding='latin1' (the file is not UTF-8).
+  2. Pick numeric columns QUANTITYORDERED, PRICEEACH and SALES, then scale them.
+  3. Elbow: for k = 1..10 fit KMeans, store inertia_ (WCSS), and plot it.
+  4. Choose k at the bend (3), fit, add a Cluster column, and plot.
+
+CODE (kmeans.py)
+------------------------------------------------------------
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.preprocessing import StandardScaler
+from sklearn.cluster import KMeans
+
+df = pd.read_csv("sales_data_sample.csv", encoding="latin1")   # file is not UTF-8
+X = df[["QUANTITYORDERED", "PRICEEACH", "SALES"]]
+X = StandardScaler().fit_transform(X)
+
+# Elbow method: WCSS for k = 1..10
+wcss = []
+for k in range(1, 11):
+    km = KMeans(n_clusters=k, init="k-means++", n_init=10, random_state=42)
+    km.fit(X)
+    wcss.append(km.inertia_)
+
+plt.plot(range(1, 11), wcss, marker="o")
+plt.xlabel("Number of clusters k")
+plt.ylabel("WCSS")
+plt.title("Elbow method")
+plt.show()
+
+# pick k at the bend of the elbow (usually 3 here)
+km = KMeans(n_clusters=3, init="k-means++", n_init=10, random_state=42)
+df["Cluster"] = km.fit_predict(X)
+print(df["Cluster"].value_counts())
+
+plt.scatter(df["QUANTITYORDERED"], df["SALES"], c=df["Cluster"])
+plt.xlabel("Quantity ordered")
+plt.ylabel("Sales")
+plt.title("K-Means clusters")
+plt.show()
+------------------------------------------------------------
+
+SAMPLE OUTPUT
+(elbow plot, bend around k = 3)
+Cluster
+0    ...
+1    ...
+2    ...
+
+COMMON MISTAKES
+Without encoding='latin1' you get a UnicodeDecodeError. Scale before clustering.
+
+VIVA QUESTIONS
+  Q1. How does K-Means work?
+      Pick k centroids, assign each point to the nearest one, move each centroid to the mean of its points, and repeat until nothing changes.
+
+  Q2. What is WCSS / inertia?
+      The sum of squared distances from each point to its cluster centre. Lower means tighter clusters.
+
+  Q3. What is the elbow method?
+      Plot WCSS against k and pick the k where the drop slows sharply, the 'elbow'.
+
+  Q4. What is k-means++?
+      Smart initial centroids spread far apart, which converge faster and give better results.
+
+  Q5. Supervised or unsupervised?
+      Unsupervised, because there are no labels.
+
+  Q6. K-Means vs hierarchical clustering?
+      Hierarchical needs no k up front and draws a dendrogram, but it's slower: O(n²) or worse.
+

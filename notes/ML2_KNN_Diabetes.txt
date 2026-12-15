@@ -1,0 +1,78 @@
+ML 2: KNN on diabetes.csv
+============================================================
+
+AIM
+Classify diabetic or not with K-Nearest Neighbours, and report the confusion matrix, accuracy, error rate, precision and recall.
+
+MEMORY HOOK
+  1. X = every column except Outcome, y = Outcome.
+  2. Scale X with StandardScaler, because KNN uses distance.
+  3. Split 80/20, then KNeighborsClassifier(n_neighbors=5) with fit and predict.
+  4. Print confusion_matrix, accuracy, 1 − accuracy, precision and recall.
+
+CODE (knn.py)
+------------------------------------------------------------
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.metrics import confusion_matrix, accuracy_score, precision_score, recall_score
+
+df = pd.read_csv("diabetes.csv")
+print(df.head())
+
+X = df.drop(columns=["Outcome"])
+y = df["Outcome"]
+
+# KNN uses distance, so put every column on the same scale
+X = StandardScaler().fit_transform(X)
+
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+knn = KNeighborsClassifier(n_neighbors=5)
+knn.fit(X_train, y_train)
+pred = knn.predict(X_test)
+
+cm = confusion_matrix(y_test, pred)
+acc = accuracy_score(y_test, pred)
+print("Confusion matrix:\n", cm)
+print("Accuracy  :", acc)
+print("Error rate:", 1 - acc)
+print("Precision :", precision_score(y_test, pred))
+print("Recall    :", recall_score(y_test, pred))
+------------------------------------------------------------
+
+SAMPLE OUTPUT
+Confusion matrix:
+ [[TN FP]
+  [FN TP]]
+Accuracy  : ~0.7
+Error rate: ~0.3
+Precision : ...
+Recall    : ...
+
+COMMON MISTAKES
+Run it with Outcome excluded from X. Check the target column's name with df.head() first.
+
+VIVA QUESTIONS
+  Q1. How does KNN work?
+      For a new point, find the k closest training points by Euclidean distance and take the majority class.
+
+  Q2. Why scale features?
+      A large-range column such as Insulin would otherwise dominate the distance.
+
+  Q3. How do you choose k?
+      Try several values and pick the best accuracy. Use odd k to avoid ties. Small k overfits and large k underfits.
+
+  Q4. Layout of the confusion matrix?
+      [[TN, FP], [FN, TP]]: rows are actual, columns are predicted.
+
+  Q5. Formulas?
+      Accuracy = (TP+TN)/total. Error rate = 1 − accuracy. Precision = TP/(TP+FP). Recall = TP/(TP+FN).
+
+  Q6. Precision vs recall for diabetes?
+      Recall matters more, because missing a diabetic patient (FN) is worse.
+
+  Q7. Why is KNN called a lazy learner?
+      It does no training. It stores the data and computes distances at prediction time.
+

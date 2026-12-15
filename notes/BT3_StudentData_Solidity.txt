@@ -1,0 +1,85 @@
+BT 3: Solidity: Student data with struct, array and fallback
+============================================================
+
+AIM
+Store student records in a smart contract using a structure, an array and a fallback function, deploy it, and observe the gas and transaction fee.
+
+MEMORY HOOK
+  1. struct Student { id, name, marks }.
+  2. Student[] public students holds the array.
+  3. addStudent pushes a record. getStudent(index) and getCount() are view functions.
+  4. fallback() and receive() are external payable and emit an event.
+  5. Deploy in Remix (remix.ethereum.org) and read the gas from the console.
+
+CODE (StudentData.sol)
+------------------------------------------------------------
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.0;
+
+contract StudentData {
+    // Structure: groups one student's fields
+    struct Student {
+        uint id;
+        string name;
+        uint marks;
+    }
+
+    // Array: list of all students
+    Student[] public students;
+
+    event Received(address from, uint amount);
+
+    function addStudent(uint _id, string memory _name, uint _marks) public {
+        students.push(Student(_id, _name, _marks));
+    }
+
+    function getStudent(uint index) public view returns (uint, string memory, uint) {
+        Student memory s = students[index];
+        return (s.id, s.name, s.marks);
+    }
+
+    function getCount() public view returns (uint) {
+        return students.length;
+    }
+
+    // Fallback: runs when a call matches no function
+    fallback() external payable {
+        emit Received(msg.sender, msg.value);
+    }
+
+    // receive: runs when plain Ether is sent with no data
+    receive() external payable {
+        emit Received(msg.sender, msg.value);
+    }
+}
+------------------------------------------------------------
+
+SAMPLE OUTPUT
+Remix console: transaction cost ≈ ... gas, execution cost ≈ ... gas.
+addStudent costs gas; getStudent / getCount (view) cost nothing when called.
+
+COMMON MISTAKES
+Write string memory for string parameters. Use pragma ^0.8.0. Select the compiler version in Remix before deploying.
+
+VIVA QUESTIONS
+  Q1. What is a smart contract?
+      Code stored on the blockchain that runs automatically when it's called.
+
+  Q2. What is the fallback function?
+      It runs when a call matches no function, or carries data with Ether. It has no name and must be external.
+
+  Q3. fallback vs receive?
+      receive() runs for plain Ether with empty data. fallback() runs for everything else that matches nothing.
+
+  Q4. memory vs storage?
+      Storage is permanent on-chain (expensive). Memory is temporary during a call.
+
+  Q5. Why is a view function free?
+      It only reads state, so a call (not a transaction) changes nothing and costs no gas.
+
+  Q6. Transaction cost vs execution cost in Remix?
+      Transaction cost is the total gas, including the base 21,000 and data. Execution cost is the gas for running the code.
+
+  Q7. What does payable mean?
+      The function can receive Ether.
+

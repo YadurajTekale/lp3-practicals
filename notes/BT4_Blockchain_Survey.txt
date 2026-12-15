@@ -1,0 +1,35 @@
+BT 4: Survey: types of blockchains and real-world use cases
+============================================================
+
+AIM
+Write a short report comparing the types of blockchain, with real examples.
+
+STEPS / KEY POINTS
+  1. Public: anyone joins, fully decentralised. Bitcoin, Ethereum.
+  2. Private: one organisation controls it. Hyperledger Fabric, used in supply chains.
+  3. Consortium: a group of organisations shares control. R3 Corda (banks), IBM Food Trust.
+  4. Hybrid: a private network with selected data made public. XinFin XDC, Dragonchain.
+  5. Use cases: crypto payments, supply chain tracking, healthcare records, voting, land records, cross-border payments.
+
+WHAT YOU SHOULD SEE / WRITE
+Report outline: Introduction, then the 4 types (definition, features, example, pros/cons), a comparison table, use cases, and a conclusion.
+
+COMMON MISTAKES
+Fill in a comparison table with 4 rows (type) and 4 columns (access, control, speed, example). Examiners like it.
+
+VIVA QUESTIONS
+  Q1. What is a blockchain?
+      A distributed ledger of blocks linked by hashes. Once written, data is very hard to change.
+
+  Q2. Public vs private?
+      Public is permissionless, transparent and slower. Private is permissioned, faster and controlled by one organisation.
+
+  Q3. Consensus mechanisms?
+      Proof of Work (Bitcoin), Proof of Stake (Ethereum now), and PBFT/Raft in private chains.
+
+  Q4. Why is it immutable?
+      Each block stores the previous block's hash, so changing one block breaks every block after it.
+
+  Q5. Example of a consortium chain?
+      R3 Corda used by banks, or Energy Web Chain.
+
